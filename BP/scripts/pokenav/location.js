@@ -23,7 +23,7 @@ import { spritesFor } from "./sprites.js";
 import { biomeKey } from "./biomes.js";
 import { cellSprite, detailAction, detailNames, detailTouchable, openDetail } from "./detail.js";
 import { dexChecker, herdUnknown, prepareHerds } from "./herds.js";
-import { config } from "../config.js";
+import { hidesUnknownPokemon } from "../settings.js";
 import { CELLS, GUI, OWNED, PLATES, PLATFORMS, SLOT } from "./layout.js";
 import { TRACKABLE } from "./widgets.js";
 import { startTracking } from "../tracking.js";
@@ -195,7 +195,7 @@ export async function loadLocation(player, loc, redraw) {
         // A herd shows the Poké Ball only when every member is caught.
         owned: herd ? e.herdView.allCaught : owned(e.species, e.form) === "caught",
         // `hide_unknown_pokemon`: not in the player's Pokédex at all (`PokedexEntryProgress.UNREGISTERED`).
-        unknown: herd ? herdUnknown(e) : config().hideUnknownPokemon && !owned(e.species, e.form),
+        unknown: herd ? herdUnknown(player, e) : hidesUnknownPokemon(player) && !owned(e.species, e.form),
         platform: platformOf(e, table.biome),
         // `checkNearbyPokemon`: the wild Pokémon of this species and form around the player, nearest first.
         // A herd can't be tracked (`canBeTracked`).

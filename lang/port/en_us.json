@@ -1,5 +1,9 @@
 {
   "tag.cobblenav.fluid.c.water": "Water",
   "tag.cobblenav.fluid.c.lava": "Lava",
-  "item.cobblenav.fishingnav_item.tooltip.bedrock": "Look at water or use it while fishing to see what can bite"
+  "item.cobblenav.fishingnav_item.tooltip.bedrock": "Look at water or use it while fishing to see what can bite",
+  "gui.cobblenav.settings.title": "Pokénav Settings",
+  "gui.cobblenav.settings.option.reveal_all_pokemon": "Reveal All Pokémon",
+  "gui.cobblenav.settings.option.reveal_all_pokemon.tooltip": "Show every Pokémon, its spawn conditions and the track button, even if it isn't in your Pokédex.",
+  "gui.cobblenav.settings.saved": "Settings saved. Open the Pokénav again to see the changes."
 }

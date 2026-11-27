@@ -15,12 +15,14 @@
  * (`OpenPokenavHandler`); its back button to `MainScreen` is commented out
  * in the mod, so the main screen isn't reachable. The frame drawn here is
  * every screen's: the status bar clock and the radial menu (Map and
- * Contacts disabled, Location, Switch off).
+ * Contacts disabled, Location, Switch off). The camera at the top opens the
+ * settings (`settings.js`), which this port adds.
  */
 
 import { system, world } from "@minecraft/server";
 import { CHEST_EMPTY_NAME, hasOpenChestScreen, redrawChestScreen, registerChestScreen } from "../cobblemon-bedrock-api.js";
 import { ADDON } from "../addon.js";
+import { openSettings } from "../settings.js";
 import { isTracking } from "../tracking.js";
 import { POKENAV_ITEMS } from "./items.js";
 import { SLOT, TITLE } from "./layout.js";
@@ -102,7 +104,7 @@ registerChestScreen({
     // `OpenedRadialMenu.mouseClicked`: a click anywhere else closes the menu.
     if (state.menuOpen) return [SLOT.DIM, SLOT.RADIAL_CLOSE, SLOT.LOCATION, SLOT.SWITCH_OFF];
     const screen = state.location ? locationTouchable(state.location) : [];
-    return locationBlocked(state.location) ? screen : [SLOT.RADIAL, ...screen];
+    return locationBlocked(state.location) ? screen : [SLOT.RADIAL, SLOT.SETTINGS, ...screen];
   },
 
   action(player, state, slot) {
@@ -117,6 +119,11 @@ registerChestScreen({
     }
     if (slot === SLOT.RADIAL) {
       state.menuOpen = true;
+      return;
+    }
+    // The camera: the settings form takes the screen's place (`onClose` saves the preferences).
+    if (slot === SLOT.SETTINGS) {
+      openSettings(player);
       return;
     }
     // The track button closes the screen (the arrow takes over).

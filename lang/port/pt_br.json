@@ -1,3 +1,7 @@
 {
-  "item.cobblenav.fishingnav_item.tooltip.bedrock": "Olhe para a água ou use-o enquanto pesca para ver o que pode morder"
+  "item.cobblenav.fishingnav_item.tooltip.bedrock": "Olhe para a água ou use-o enquanto pesca para ver o que pode morder",
+  "gui.cobblenav.settings.title": "Configurações do Pokénav",
+  "gui.cobblenav.settings.option.reveal_all_pokemon": "Revelar todos os Pokémon",
+  "gui.cobblenav.settings.option.reveal_all_pokemon.tooltip": "Mostra todos os Pokémon, suas condições de aparecimento e o botão de rastreio, mesmo que não estejam na sua Pokédex.",
+  "gui.cobblenav.settings.saved": "Configurações salvas. Abra o Pokénav de novo para ver as mudanças."
 }

@@ -23,7 +23,7 @@ import { ADDON, cobblemon } from "../addon.js";
 import { spritesFor } from "../pokenav/sprites.js";
 import { cellSprite, detailAction, detailNames, detailTouchable, openDetail } from "../pokenav/detail.js";
 import { dexChecker, herdUnknown, prepareHerds } from "../pokenav/herds.js";
-import { config } from "../config.js";
+import { hidesUnknownPokemon } from "../settings.js";
 import { chanceString } from "../pokenav/location.js";
 import { GUI, PLATFORMS } from "../pokenav/widgets.js";
 import { dayStep, depthStep, skyStep } from "./colors.js";
@@ -104,7 +104,7 @@ async function load(player, state) {
     // `checkFishingSpawns`: chance × Pokémon chance × bucket chance, highest first per bucket.
     const withChance = list.map((e) => ({
       ...e,
-      unknown: e.herdView ? herdUnknown(e) : config().hideUnknownPokemon && !status(e.species, e.form),
+      unknown: e.herdView ? herdUnknown(player, e) : hidesUnknownPokemon(player) && !status(e.species, e.form),
       percent: e.chance * 100 * table.pokemonChance * (chances[e.bucket] ?? 1),
     }));
     state.table = table;

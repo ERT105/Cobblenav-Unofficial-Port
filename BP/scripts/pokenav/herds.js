@@ -16,6 +16,7 @@
  */
 
 import { config } from "../config.js";
+import { hidesUnknownPokemon } from "../settings.js";
 import { spritesFor } from "./sprites.js";
 
 /** The player's Pokédex status of a species and form: `caught`, `seen` or null. */
@@ -95,7 +96,7 @@ export async function prepareHerds(entries, status) {
   }
 }
 
-/** `isUnknown`: less than `percentageForKnownHerd` of the members registered (only with `hide_unknown_pokemon`). */
-export function herdUnknown(entry) {
-  return config().hideUnknownPokemon && entry.herdView.known < config().percentageForKnownHerd;
+/** `isUnknown`: less than `percentageForKnownHerd` of the members registered (only with `hide_unknown_pokemon`; see `settings.js`). */
+export function herdUnknown(player, entry) {
+  return hidesUnknownPokemon(player) && entry.herdView.known < config().percentageForKnownHerd;
 }

@@ -1,3 +1,7 @@
 {
-  "item.cobblenav.fishingnav_item.tooltip.bedrock": "Посмотрите на воду или используйте во время рыбалки, чтобы узнать, кто может клюнуть"
+  "item.cobblenav.fishingnav_item.tooltip.bedrock": "Посмотрите на воду или используйте во время рыбалки, чтобы узнать, кто может клюнуть",
+  "gui.cobblenav.settings.title": "Настройки Pokénav",
+  "gui.cobblenav.settings.option.reveal_all_pokemon": "Показать всех покемонов",
+  "gui.cobblenav.settings.option.reveal_all_pokemon.tooltip": "Показывает всех покемонов, условия их появления и кнопку отслеживания, даже если их нет в вашем покедексе.",
+  "gui.cobblenav.settings.saved": "Настройки сохранены. Откройте Pokénav снова, чтобы увидеть изменения."
 }

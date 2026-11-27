@@ -1,5 +1,9 @@
 {
   "tag.cobblenav.fluid.c.water": "Agua",
   "tag.cobblenav.fluid.c.lava": "Lava",
-  "item.cobblenav.fishingnav_item.tooltip.bedrock": "Mira al agua o úsalo mientras pescas para ver qué puede picar"
+  "item.cobblenav.fishingnav_item.tooltip.bedrock": "Mira al agua o úsalo mientras pescas para ver qué puede picar",
+  "gui.cobblenav.settings.title": "Ajustes del Pokénav",
+  "gui.cobblenav.settings.option.reveal_all_pokemon": "Revelar todos los Pokémon",
+  "gui.cobblenav.settings.option.reveal_all_pokemon.tooltip": "Muestra todos los Pokémon, sus condiciones de aparición y el botón de rastreo, aunque no estén en tu Pokédex.",
+  "gui.cobblenav.settings.saved": "Ajustes guardados. Vuelve a abrir el Pokénav para ver los cambios."
 }

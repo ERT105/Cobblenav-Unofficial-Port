@@ -21,6 +21,7 @@
 
 import { isCatalogued } from "../catalogue.js";
 import { config } from "../config.js";
+import { hidesConditionsOfUnknownSpawns } from "../settings.js";
 import { cobblemon } from "../addon.js";
 import { DETAIL_COLORS, DETAIL_ROWS, DETAIL_SECTIONS, GUI, HERD_CELL, HERD_FOLLOWER, headerMarker, textMarker, UNKNOWN_RESULT } from "./widgets.js";
 
@@ -252,7 +253,7 @@ export function detailRows(player, entry, info) {
   ]);
 
   // `SpawnDataHelper.collect`: unknown spawns show "Not Enough Knowledge".
-  const known = !config().hideConditionsOfUnknownSpawns || isCatalogued(player, entry.id);
+  const known = !hidesConditionsOfUnknownSpawns(player) || isCatalogued(player, entry.id);
   const unknown = [{ color: 0, text: "gui.cobblenav.spawn_data.unknown" }];
   const positionType = detail?.positionType;
   section("conditions", "gui.cobblenav.spawn_data.title.conditions", known ? conditionLines(detail?.conditions, positionType, ctx) : unknown);

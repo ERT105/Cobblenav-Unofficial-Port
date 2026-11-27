@@ -135,9 +135,17 @@ const HELP_X = (WIDTH - MENU_WIDTH) / 2;
 const HELP_Y = HEIGHT / 2 - HELP_HEIGHT / 2;
 const HELP_TEXT_SCALE = 0.8;
 
+// —— Settings (this port): the camera drawn at the top of `pokenav_details` ——
+const CAMERA_RECT = [164, 0, 22, 20];
+
 /** What each slot of the Pokénav chest screen draws. */
 export const SLOT = {
   CLOCK: 0,
+  /**
+   * The camera opens the settings. Every slot is taken, so its button shares
+   * the clock's slot: always filled, and nothing else taps it.
+   */
+  SETTINGS: 0,
   /** The closed radial menu button. */
   RADIAL: 1,
   /** The dimmed screen behind the open radial menu; tapping it closes the menu. */
@@ -291,5 +299,7 @@ export const POKENAV_LAYOUT = {
     // —— Overlay: the tinted glow and the details, over everything ——
     { kind: "static", texture: `${GUI}/generated/glow_location`, rect: [0, 0, WIDTH, HEIGHT] },
     { kind: "static", texture: `${GUI}/pokenav_details`, rect: [0, 0, WIDTH, HEIGHT] },
+    // The camera, over the frame: opens the settings (`settings.js`).
+    { kind: "button", slot: SLOT.SETTINGS, rect: CAMERA_RECT },
   ],
 };

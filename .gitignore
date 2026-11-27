@@ -19,3 +19,6 @@ Thumbs.db
 .env
 .env.*
 .claude/settings.local.json
+
+# Full-size source of the pack icon (BP/RP pack_icon.png are generated from it)
+/icon.png
