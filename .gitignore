@@ -1,0 +1,21 @@
+# The original mod's source, kept only as a reference. It has its own git
+# repository and is not part of this project.
+Recursos/
+
+# Dependencies and build output
+node_modules/
+dist/
+build/
+*.mcaddon
+*.mcpack
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local settings and secrets
+.env
+.env.*
+.claude/settings.local.json

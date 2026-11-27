@@ -1,0 +1,8 @@
+{
+  "ui_defs": [
+    "ui/cobblenav_pokenav.json",
+    "ui/cobblenav_fishingnav.json",
+    "ui/cobblenav_pokefinder.json",
+    "ui/cobblenav_hud.json"
+  ]
+}

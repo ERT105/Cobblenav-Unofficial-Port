@@ -1,0 +1,46 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Cobblenav (unofficial port)",
+    "description": "Unofficial Bedrock port of Cobblenav, the Pokénav side mod for Cobblemon. Requires Cobblemon Bedrock.",
+    "uuid": "4fcd230a-b839-4db9-a791-6a031f567e97",
+    "version": [0, 9, 10],
+    "min_engine_version": [1, 26, 50]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "44aee466-4df3-49e2-9d99-b4785c0d6bc8",
+      "version": [0, 9, 10]
+    },
+    {
+      "type": "script",
+      "language": "javascript",
+      "uuid": "b4aed172-550d-4aa6-b6e0-9f0c41ca1f84",
+      "version": [0, 9, 10],
+      "entry": "scripts/main.js"
+    }
+  ],
+  "dependencies": [
+    {
+      "uuid": "a1b2c3d4-e5f6-4789-a012-3456789abcde",
+      "version": [1, 8, 14]
+    },
+    {
+      "uuid": "c7312b76-ebbd-4d09-a110-3bb842012264",
+      "version": [0, 9, 10]
+    },
+    {
+      "module_name": "@minecraft/server",
+      "version": "2.10.0"
+    },
+    {
+      "module_name": "@minecraft/server-ui",
+      "version": "2.2.0"
+    }
+  ],
+  "metadata": {
+    "authors": ["gatekeep06 (Cobblenav)"],
+    "license": "MPL-2.0"
+  }
+}

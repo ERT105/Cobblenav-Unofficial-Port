@@ -1,0 +1,93 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "cobblenav:pokenav_item_gholdengo"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "CCC",
+      "CPC",
+      "CGC"
+    ],
+    "key": {
+      "C": {
+        "item": "cooblemon:relic_coin"
+      },
+      "P": {
+        "tag": "cobblenav:pokenav"
+      },
+      "G": {
+        "item": "cooblemon:ghost_gem"
+      }
+    },
+    "unlock": [
+      {
+        "item": "cooblemon:relic_coin"
+      },
+      {
+        "item": "cobblenav:pokenav_item_black"
+      },
+      {
+        "item": "cobblenav:pokenav_item_blue"
+      },
+      {
+        "item": "cobblenav:pokenav_item_brown"
+      },
+      {
+        "item": "cobblenav:pokenav_item_cyan"
+      },
+      {
+        "item": "cobblenav:pokenav_item_gray"
+      },
+      {
+        "item": "cobblenav:pokenav_item_green"
+      },
+      {
+        "item": "cobblenav:pokenav_item_light_blue"
+      },
+      {
+        "item": "cobblenav:pokenav_item_light_gray"
+      },
+      {
+        "item": "cobblenav:pokenav_item_lime"
+      },
+      {
+        "item": "cobblenav:pokenav_item_magenta"
+      },
+      {
+        "item": "cobblenav:pokenav_item_orange"
+      },
+      {
+        "item": "cobblenav:pokenav_item_pink"
+      },
+      {
+        "item": "cobblenav:pokenav_item_purple"
+      },
+      {
+        "item": "cobblenav:pokenav_item_red"
+      },
+      {
+        "item": "cobblenav:pokenav_item_white"
+      },
+      {
+        "item": "cobblenav:pokenav_item_yellow"
+      },
+      {
+        "item": "cobblenav:pokenav_item_gholdengo"
+      },
+      {
+        "item": "cobblenav:pokenav_item_base"
+      },
+      {
+        "item": "cooblemon:ghost_gem"
+      }
+    ],
+    "result": {
+      "item": "cobblenav:pokenav_item_gholdengo",
+      "count": 1
+    }
+  }
+}

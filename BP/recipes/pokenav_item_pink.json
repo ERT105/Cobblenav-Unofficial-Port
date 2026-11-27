@@ -1,0 +1,82 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "cobblenav:pokenav_item_pink"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "minecraft:pink_dye"
+      },
+      {
+        "tag": "cobblenav:pokenav"
+      }
+    ],
+    "unlock": [
+      {
+        "item": "minecraft:pink_dye"
+      },
+      {
+        "item": "cobblenav:pokenav_item_black"
+      },
+      {
+        "item": "cobblenav:pokenav_item_blue"
+      },
+      {
+        "item": "cobblenav:pokenav_item_brown"
+      },
+      {
+        "item": "cobblenav:pokenav_item_cyan"
+      },
+      {
+        "item": "cobblenav:pokenav_item_gray"
+      },
+      {
+        "item": "cobblenav:pokenav_item_green"
+      },
+      {
+        "item": "cobblenav:pokenav_item_light_blue"
+      },
+      {
+        "item": "cobblenav:pokenav_item_light_gray"
+      },
+      {
+        "item": "cobblenav:pokenav_item_lime"
+      },
+      {
+        "item": "cobblenav:pokenav_item_magenta"
+      },
+      {
+        "item": "cobblenav:pokenav_item_orange"
+      },
+      {
+        "item": "cobblenav:pokenav_item_pink"
+      },
+      {
+        "item": "cobblenav:pokenav_item_purple"
+      },
+      {
+        "item": "cobblenav:pokenav_item_red"
+      },
+      {
+        "item": "cobblenav:pokenav_item_white"
+      },
+      {
+        "item": "cobblenav:pokenav_item_yellow"
+      },
+      {
+        "item": "cobblenav:pokenav_item_gholdengo"
+      },
+      {
+        "item": "cobblenav:pokenav_item_base"
+      }
+    ],
+    "result": {
+      "item": "cobblenav:pokenav_item_pink",
+      "count": 1
+    }
+  }
+}

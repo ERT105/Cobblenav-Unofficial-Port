@@ -1,0 +1,32 @@
+{
+  "format_version": 2,
+  "capabilities": ["pbr"],
+  "header": {
+    "name": "Cobblenav (unofficial port) — resources",
+    "description": "Textures, screens and texts of the unofficial Bedrock port of Cobblenav.",
+    "uuid": "c7312b76-ebbd-4d09-a110-3bb842012264",
+    "version": [0, 9, 10],
+    "min_engine_version": [1, 26, 50]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "d4a2f839-8f8e-463e-a8f8-ae7ba8b8a733",
+      "version": [0, 9, 10]
+    }
+  ],
+  "dependencies": [
+    {
+      "uuid": "d4e5f6a7-b8c9-4012-d345-6789abcdef01",
+      "version": [1, 8, 14]
+    },
+    {
+      "uuid": "4fcd230a-b839-4db9-a791-6a031f567e97",
+      "version": [0, 9, 10]
+    }
+  ],
+  "metadata": {
+    "authors": ["gatekeep06 (Cobblenav)"],
+    "license": "MPL-2.0"
+  }
+}
