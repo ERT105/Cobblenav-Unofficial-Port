@@ -21,7 +21,11 @@ the public [Cobblemon Bedrock API](https://github.com/ERT105/Cobblemon-Unofficia
 ## Requirements
 
 - Minecraft Bedrock 1.26.50 or later.
-- Cobblemon Bedrock **1.8.14** or later (API 3).
+- Cobblemon Bedrock **1.8.17** or later (API 31).
+
+The manifests don't pin Cobblemon Bedrock's version, so a newer one never
+shows a "missing dependency" error. Enable it yourself in the world: if it's
+missing, the Pokénav says so in chat (`is Cobblemon Bedrock installed?`).
 
 ## Installing
 

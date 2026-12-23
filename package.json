@@ -1,6 +1,6 @@
 {
   "name": "cobblenav-unofficial-port",
-  "version": "0.9.10",
+  "version": "0.10.0",
   "private": true,
   "description": "Unofficial Minecraft Bedrock port of Cobblenav, an add-on for Cobblemon Bedrock.",
   "type": "module",

@@ -19,7 +19,7 @@ source text; add the other languages the mod ships (`es_es`, `pt_br`,
 | Add-on API reference | `C:\Proyectos\Cobblemon-Unofficial-Port-API\docs\REFERENCE.md` |
 | Add-on guide | `C:\Proyectos\Cobblemon-Unofficial-Port-API\docs\README.md` |
 | Chest screen recipe (menus) | `C:\Proyectos\Cobblemon-Unofficial-Port-API\docs\CHEST_SCREENS.md` |
-| The API, public repository (library, docs, example) | `C:\Proyectos\Cobblemon-Unofficial-Port-API` = `github.com/ERT105/Cobblemon-Unofficial-Port-API`: library in `api/dist/` (`cobblemon-bedrock-api.js` + `.d.ts`), version 1.7.0 (API 3) |
+| The API, public repository (library, docs, example) | `C:\Proyectos\Cobblemon-Unofficial-Port-API` = `github.com/ERT105/Cobblemon-Unofficial-Port-API`: library in `api/dist/` (`cobblemon-bedrock-api.js` + `.d.ts`), version 1.35.0 (API 31) |
 | Working example add-on | `C:\Proyectos\Cobblemon-Unofficial-Port-API\examples\example-addon\` (manifests, `BP/scripts/main.js`, `README.md`) |
 
 The example's **Spawn Radar** (`ejemplo:radar`) and **`ejemplo:fishing`**
@@ -52,8 +52,10 @@ Only through the API, never by reading Cobblemon Bedrock's internals:
 - `registerAddon({ addon: "cobblenav", version })`, then queries and
   actions through the client.
 - `onCobblemonEvent(name, handler)` for events.
-- The manifests depend on Cobblemon Bedrock's packs (copy the UUIDs from
-  the example's manifests). The **minimum version is 1.8.14** (API 3).
+- The manifests **don't** depend on Cobblemon Bedrock's packs: Bedrock
+  matches a pack dependency's exact version, so every base update showed
+  "Missing dependency". The **minimum version is 1.8.17** (API 31, library 1.35.0), checked
+  at runtime by `registerAddon` (the base rejects a newer API than its own).
 
 What API 3 offers for each part of the mod:
 
@@ -85,7 +87,7 @@ and tell the user. It goes into the next API version.
 
 ## Suggested order
 
-1. Project skeleton: BP/RP, manifests with the dependency, the library,
+1. Project skeleton: BP/RP, manifests, the library,
    build script that produces a `.mcaddon`, README, LICENSE. Content log
    should show `[cobblenav] registered…`.
 2. Pokénav item and main screen.

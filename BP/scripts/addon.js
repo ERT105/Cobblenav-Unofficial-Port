@@ -18,12 +18,12 @@ import { registerAddon } from "./cobblemon-bedrock-api.js";
 export const ADDON = "cobblenav";
 
 /** Keep in sync with `package.json` and both manifests (the build checks it). */
-export const VERSION = "0.9.10";
+export const VERSION = "0.10.0";
 
 /**
  * The client for queries and actions (`spawnTable`, `nearby`, `sprites`…).
  * Requests made before Cobblemon Bedrock accepts the registration wait for it.
  * The registration result goes to the content log:
- * `[cobblenav] registered in Cobblemon Bedrock (API 3)…`.
+ * `[cobblenav] registered in Cobblemon Bedrock (API 31)…`.
  */
 export const cobblemon = registerAddon({ addon: ADDON, version: VERSION });

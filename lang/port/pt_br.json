@@ -3,5 +3,7 @@
   "gui.cobblenav.settings.title": "Configurações do Pokénav",
   "gui.cobblenav.settings.option.reveal_all_pokemon": "Revelar todos os Pokémon",
   "gui.cobblenav.settings.option.reveal_all_pokemon.tooltip": "Mostra todos os Pokémon, suas condições de aparecimento e o botão de rastreio, mesmo que não estejam na sua Pokédex.",
-  "gui.cobblenav.settings.saved": "Configurações salvas. Abra o Pokénav de novo para ver as mudanças."
+  "gui.cobblenav.settings.saved": "Configurações salvas. Abra o Pokénav de novo para ver as mudanças.",
+  "cobblenav:itemGroup.name.pokenav": "PokéNav",
+  "cobblenav:itemGroup.name.pokefinder": "PokéFinder"
 }

@@ -43,7 +43,16 @@ export const POKENAV_ITEMS = POKENAV_MODELS.map((model) => `cobblenav:pokenav_it
 export const POKEFINDER_COLORS = ["black", "blue", "green", "pink", "red", "white", "yellow"];
 export const POKEFINDER_ITEMS = POKEFINDER_COLORS.map((color) => `cobblenav:pokefinder_item_${color}`);
 
-/** Every item: id, texture (in `textures/cobblenav/items/`), name key, stack size. */
+/**
+ * Creative inventory groups (`item_catalog/crafting_item_catalog.json`): the
+ * group's name is also its lang key, and its first item is its icon.
+ */
+export const ITEM_GROUPS = {
+  pokenav: "cobblenav:itemGroup.name.pokenav",
+  pokefinder: "cobblenav:itemGroup.name.pokefinder",
+};
+
+/** Every item: id, texture (in `textures/cobblenav/items/`), name key, stack size, creative category and group. */
 export const ITEMS = [
   // `Pokenav`: stacks to 1, named `item.cobblenav.pokenav_item` whatever the model.
   ...POKENAV_MODELS.map((model) => ({
@@ -52,6 +61,7 @@ export const ITEMS = [
     name: "item.cobblenav.pokenav_item",
     stack: 1,
     category: "equipment",
+    group: ITEM_GROUPS.pokenav,
   })),
   // `OLD_POKENAV`: a plain item that stacks to 16 (a crafting ingredient).
   { id: "cobblenav:pokenav_item_old", texture: "pokenav_item_old", name: "item.cobblenav.pokenav_item_old", stack: 16, category: "items" },
@@ -63,6 +73,7 @@ export const ITEMS = [
     name: "item.cobblenav.pokefinder_item",
     stack: 1,
     category: "equipment",
+    group: ITEM_GROUPS.pokefinder,
     offhand: true,
   })),
   // `Fishingnav`: stacks to 1.

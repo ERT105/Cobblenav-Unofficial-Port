@@ -4,7 +4,8 @@
     "description": {
       "identifier": "cobblenav:pokenav_item_lime",
       "menu_category": {
-        "category": "equipment"
+        "category": "equipment",
+        "group": "cobblenav:itemGroup.name.pokenav"
       }
     },
     "components": {

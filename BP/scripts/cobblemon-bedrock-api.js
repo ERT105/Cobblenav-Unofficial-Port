@@ -2,7 +2,7 @@
 import { system as system2, world as world2 } from "@minecraft/server";
 
 // packages/api/src/protocol.generated.ts
-var API_VERSION = 3;
+var API_VERSION = 31;
 var ApiEvents = {
   HELLO: "cooblemon:api.hello",
   PART: "cooblemon:api.part",
@@ -16,9 +16,33 @@ var ApiEvents = {
 };
 var EVENT_PREFIX = "cooblemon:event.";
 
+// packages/api/src/types.ts
+var TERA_TYPES = [
+  "normal",
+  "fire",
+  "water",
+  "electric",
+  "grass",
+  "ice",
+  "fighting",
+  "poison",
+  "ground",
+  "flying",
+  "psychic",
+  "bug",
+  "rock",
+  "ghost",
+  "dragon",
+  "dark",
+  "steel",
+  "fairy",
+  "stellar"
+];
+
 // packages/api/src/chestScreen.ts
 import {
   EntityInventoryComponent,
+  InputMode,
   ItemStack,
   system,
   world
@@ -29,7 +53,8 @@ var CHEST_EMPTY_ITEM = "cooblemon:ui_empty";
 var CHEST_EMPTY_NAME = "~v~";
 var UI_ITEMS = /* @__PURE__ */ new Set([CHEST_SLOT_ITEM, CHEST_EMPTY_ITEM]);
 var HELD_DISTANCE = 1.6;
-var REACH = 5;
+var BLOCK_REACH = 6;
+var BLOCK_FRONT_MAX = 2;
 var PARK_TICKS = 20 * 10;
 var PARK_HEIGHT = 20;
 var REFRESH_EVERY = 20;
@@ -40,6 +65,7 @@ var screens = [];
 var anchors = /* @__PURE__ */ new Map();
 var sessions = /* @__PURE__ */ new Map();
 var battling = /* @__PURE__ */ new Set();
+var warned = /* @__PURE__ */ new Set();
 var started = false;
 var ownTag = (def) => `cobblemon_api_screen:${def.addon}`;
 function registerChestScreen(def) {
@@ -113,6 +139,21 @@ function cleanPlayer(player) {
   } catch {
   }
 }
+function inventoryBlocked(player) {
+  try {
+    if (player.inputInfo.lastInputModeUsed === InputMode.KeyboardAndMouse) return false;
+    const inv = player.getComponent(EntityInventoryComponent.componentId)?.container;
+    return inv !== void 0 && inv.emptySlotsCount === 0;
+  } catch {
+    return false;
+  }
+}
+function warnFull(player) {
+  try {
+    player.onScreenDisplay.setActionBar({ translate: "cooblemon.message.chest_screen.inventory_full" });
+  } catch {
+  }
+}
 function heldItemId(player) {
   try {
     return player.getComponent(EntityInventoryComponent.componentId)?.container?.getItem(
@@ -146,21 +187,82 @@ function heldTarget(player) {
 }
 function aimedBlock(player) {
   if (player.isSneaking || battling.has(player.id)) return null;
-  let hit;
-  let typeId;
-  try {
-    hit = player.getBlockFromViewDirection({ maxDistance: REACH });
-    typeId = hit?.block.typeId;
-  } catch {
-    return null;
-  }
-  const def = typeId ? screens.find((s) => s.blocks?.includes(typeId)) : void 0;
+  const found = {};
+  const hit = aimedCell(player, (block) => {
+    found.def = screens.find((s) => s.blocks?.includes(block.typeId));
+    return Boolean(found.def);
+  });
+  const def = found.def;
   if (!def || !hit) return null;
   if (def.enabledFor && !def.enabledFor(player)) return null;
+  const o = player.getHeadLocation();
   const v = player.getViewDirection();
-  const f = hit.faceLocation;
-  const b = hit.block.location;
-  return { def, block: hit.block, pos: { x: b.x + f.x - v.x * 0.45, y: b.y + f.y - v.y * 0.45 - 0.4, z: b.z + f.z - v.z * 0.45 } };
+  const d = Math.max(MIN_FRONT, Math.min(cellEntry(o, v, hit.block.location) - 0.45, BLOCK_FRONT_MAX));
+  return { def, block: hit.block, pos: { x: o.x + v.x * d, y: o.y + v.y * d - 0.4, z: o.z + v.z * d } };
+}
+function cellEntry(o, v, cell) {
+  let near = 0;
+  let far = Infinity;
+  for (const axis of ["x", "y", "z"]) {
+    const min = cell[axis];
+    const max = min + 1;
+    if (Math.abs(v[axis]) < 1e-9) {
+      if (o[axis] < min || o[axis] > max) return BLOCK_FRONT_MAX + 0.45;
+      continue;
+    }
+    let t1 = (min - o[axis]) / v[axis];
+    let t2 = (max - o[axis]) / v[axis];
+    if (t1 > t2) [t1, t2] = [t2, t1];
+    near = Math.max(near, t1);
+    far = Math.min(far, t2);
+  }
+  return near <= far ? near : BLOCK_FRONT_MAX + 0.45;
+}
+var CONTROL_BLOCK = /^minecraft:(lever|[a-z_]*button|(un)?powered_(repeater|comparator)|daylight_detector(_inverted)?)$/;
+function aimsAtControl(player) {
+  try {
+    const hit = player.getBlockFromViewDirection({ maxDistance: BLOCK_REACH, includePassableBlocks: true });
+    return Boolean(hit?.block && CONTROL_BLOCK.test(hit.block.typeId));
+  } catch {
+    return false;
+  }
+}
+function aimedCell(player, accepts) {
+  if (aimsAtControl(player)) return void 0;
+  const o = player.getHeadLocation();
+  const v = player.getViewDirection();
+  let limit = BLOCK_REACH;
+  try {
+    const hit = player.getBlockFromViewDirection({ maxDistance: BLOCK_REACH, includePassableBlocks: false });
+    if (hit?.block) {
+      if (accepts(hit.block)) return { block: hit.block };
+      limit = Math.min(limit, cellEntry(o, v, hit.block.location) + 0.01);
+    }
+  } catch {
+  }
+  const cell = { x: Math.floor(o.x), y: Math.floor(o.y), z: Math.floor(o.z) };
+  const step = { x: Math.sign(v.x), y: Math.sign(v.y), z: Math.sign(v.z) };
+  const next = { x: Infinity, y: Infinity, z: Infinity };
+  const delta = { x: Infinity, y: Infinity, z: Infinity };
+  for (const axis of ["x", "y", "z"]) {
+    if (step[axis] === 0) continue;
+    delta[axis] = Math.abs(1 / v[axis]);
+    next[axis] = ((step[axis] > 0 ? cell[axis] + 1 : cell[axis]) - o[axis]) / v[axis];
+  }
+  let t = 0;
+  while (t <= limit) {
+    try {
+      const block = player.dimension.getBlock(cell);
+      if (block && accepts(block)) return { block };
+    } catch {
+      return void 0;
+    }
+    const axis = next.x <= next.y && next.x <= next.z ? "x" : next.y <= next.z ? "y" : "z";
+    t = next[axis];
+    next[axis] += delta[axis];
+    cell[axis] += step[axis];
+  }
+  return void 0;
 }
 function removeAnchor(playerId2) {
   const anchor = anchors.get(playerId2);
@@ -251,7 +353,13 @@ function endSession(player) {
 function tickPlayer(player) {
   const session = sessions.get(player.id);
   if (!session) {
-    const target = heldTarget(player) ?? aimedBlock(player);
+    let target = heldTarget(player) ?? aimedBlock(player);
+    if (!target) warned.delete(player.id);
+    else if (inventoryBlocked(player)) {
+      if (!warned.has(player.id)) warnFull(player);
+      warned.add(player.id);
+      target = null;
+    } else warned.delete(player.id);
     const anchor = anchors.get(player.id);
     if (target) placeAnchor(player, target);
     else if (anchor) parkAnchor(player, anchor);
@@ -260,7 +368,7 @@ function tickPlayer(player) {
   const v = player.getViewDirection();
   const turned = v.x * session.view.x + v.y * session.view.y + v.z * session.view.z < 0.97;
   if (moved(player.location, session.position, 0.6) || turned || battling.has(player.id)) {
-    endSession(player);
+    closeChestScreen(player);
     return;
   }
   if (session.def.items?.length && !session.def.blocks?.length) {
@@ -290,6 +398,11 @@ function tickPlayer(player) {
     }
     if (result === "close") {
       closeChestScreen(player);
+      return;
+    }
+    if (inventoryBlocked(player)) {
+      closeChestScreen(player);
+      warnFull(player);
       return;
     }
     session.drawn.delete(touched);
@@ -341,6 +454,21 @@ function start() {
     session.since = system.currentTick;
     draw(container, session, player, true);
   });
+  const tapped = (player) => {
+    if (sessions.has(player.id)) return;
+    const target = heldTarget(player) ?? aimedBlock(player);
+    if (!target) return;
+    if (inventoryBlocked(player)) {
+      warned.add(player.id);
+      warnFull(player);
+    } else placeAnchor(player, target);
+  };
+  world.afterEvents.itemUse.subscribe(({ source, itemStack }) => {
+    if (screens.some((s) => s.items?.includes(itemStack.typeId))) tapped(source);
+  });
+  world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) => {
+    if (screens.some((s) => s.blocks?.includes(block.typeId))) tapped(player);
+  });
   system.runInterval(() => {
     for (const player of world.getAllPlayers()) {
       try {
@@ -364,7 +492,14 @@ function start() {
   world.afterEvents.playerLeave.subscribe(({ playerId: playerId2 }) => {
     sessions.delete(playerId2);
     battling.delete(playerId2);
+    warned.delete(playerId2);
     removeAnchor(playerId2);
+  });
+  world.afterEvents.entityDie.subscribe(({ deadEntity }) => {
+    if (deadEntity.typeId === "minecraft:player") closeChestScreen(deadEntity);
+  });
+  world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
+    if (!initialSpawn) closeChestScreen(player);
   });
   world.afterEvents.worldLoad.subscribe(() => {
     for (const dim of ["overworld", "nether", "the_end"]) {
@@ -409,7 +544,38 @@ function registerAddon(def) {
     if (def.spawn?.entries.length) sendPacket("spawn", "spawn", def.spawn);
     if (def.sprites && Object.keys(def.sprites).length) sendPacket("sprites", "sprites", def.sprites);
     if (def.evolutions && Object.keys(def.evolutions).length) sendPacket("evolutions", "evolutions", def.evolutions);
-    if (def.megas?.length) sendPacket("megas", "megas", { entries: def.megas, accessories: def.megaAccessories ?? [] });
+    if (def.megas?.length || def.megaAnimation || def.darkMegaAccessories?.length) {
+      sendPacket("megas", "megas", {
+        entries: def.megas ?? [],
+        accessories: def.megaAccessories ?? [],
+        ...def.megaAnimation ? { animation: def.megaAnimation } : {},
+        ...def.darkMegaAccessories?.length ? { darkAccessories: def.darkMegaAccessories } : {}
+      });
+    }
+    if (def.teraAccessories?.length) {
+      sendPacket("tera", "tera", {
+        accessories: def.teraAccessories,
+        ...def.teraAnimation ? { animation: def.teraAnimation } : {}
+      });
+    }
+    if (def.dynamaxAccessories?.length) {
+      sendPacket("dynamax", "dynamax", {
+        accessories: def.dynamaxAccessories,
+        ...def.dynamaxSpots ? { spots: def.dynamaxSpots } : {},
+        ...def.dynamaxAnimation ? { animation: def.dynamaxAnimation } : {},
+        ...def.dynamaxHeight !== void 0 ? { height: def.dynamaxHeight } : {},
+        ...def.gigantamax?.length ? { gigantamax: def.gigantamax } : {}
+      });
+    }
+    if (def.zMoveAccessories?.length) {
+      sendPacket("zmoves", "zmoves", {
+        accessories: def.zMoveAccessories,
+        ...def.zCrystals?.length ? { crystals: def.zCrystals } : {},
+        ...def.zSignatures?.length ? { signatures: def.zSignatures } : {},
+        ...def.zMoveAnimation ? { animation: def.zMoveAnimation } : {}
+      });
+    }
+    if (def.darkPokemon) sendPacket("dark", "dark", def.darkPokemon);
     if (def.partyItems?.length) sendPacket("party_items", "party_items", { items: def.partyItems });
     if (def.npcs && Object.keys(def.npcs).length) sendPacket("npcs", "npcs", def.npcs);
     if (def.buttons?.length) sendPacket("ui", "ui", { buttons: def.buttons });
@@ -483,15 +649,35 @@ function registerAddon(def) {
   });
   world2.afterEvents.worldLoad.subscribe(() => system2.run(register));
   return {
-    spawn: (req) => action("spawn", { pokemon: req.pokemon, at: req.at, nearPlayer: playerId(req.nearPlayer), battle: playerId(req.battle) }),
+    spawn: (req) => action("spawn", {
+      pokemon: req.pokemon,
+      at: req.at,
+      nearPlayer: playerId(req.nearPlayer),
+      battle: playerId(req.battle),
+      raid: req.raid
+    }),
     give: (req) => action("give", { player: playerId(req.player), pokemon: req.pokemon, destination: req.destination }),
     startBattle: (player, entityId) => action("start_battle", { player: playerId(player), entity: entityId }),
+    startRaid: (req) => action("start_raid", {
+      ...req,
+      players: req.players.map(
+        (p) => typeof p === "object" && p !== null && "player" in p ? { player: playerId(p.player), pokemon: p.pokemon } : playerId(p)
+      )
+    }),
+    endRaid: (raidId, options) => action("end_raid", { raidId, result: options?.result }),
+    setRaidPokemon: (player, pokemon) => action("set_raid_pokemon", { player: playerId(player), pokemon }).then(() => void 0),
     heal: (player) => action("heal", { player: playerId(player) }).then(() => void 0),
     updatePokemon: (player, uuid, changes) => action("update_pokemon", { ...changes, player: playerId(player), uuid }),
     party: (player) => query("party", { player: playerId(player) }),
+    pokemonDetails: (player, uuid) => query("pokemon_details", { player: playerId(player), uuid }),
+    learnableMoves: (player, uuid) => query("learnable_moves", { player: playerId(player), uuid }),
+    setMove: (player, uuid, slot, move, options) => action("set_move", { player: playerId(player), uuid, slot, move, allowAll: options?.allowAll }),
     pokedex: (player, species) => query("pokedex", { player: playerId(player), species }),
     nearby: (req) => query("nearby", { player: playerId(req.player), at: req.at, radius: req.radius }),
     species: (id) => query("species", { species: id }),
+    pokedexIndex: (options) => query("pokedex_index", { offset: options?.offset, limit: options?.limit }),
+    pokedexEntry: (species, form) => query("pokedex_entry", { species, form: form ?? void 0 }),
+    pokedexScan: (player, entityId) => action("pokedex_scan", { player: playerId(player), entity: entityId }),
     spawnTable: (req) => {
       const r = req;
       return query("spawn_table", { player: playerId(r.player), at: r.at, snack: r.snack, bucket: r.bucket, area: r.area });
@@ -500,6 +686,7 @@ function registerAddon(def) {
     fishingTable: (player, bucket) => query("fishing_table", { player: playerId(player), bucket }),
     sprites: (pokemon) => query("sprites", { pokemon }),
     itemInfo: (ids) => query("item_info", { ids }),
+    battleGimmicks: (player) => query("battle_gimmicks", { player: playerId(player) }),
     spawnEntries: async (species) => {
       const ids = [];
       let offset = 0;
@@ -587,6 +774,7 @@ export {
   CHEST_EMPTY_ITEM,
   CHEST_EMPTY_NAME,
   CHEST_SLOT_ITEM,
+  TERA_TYPES,
   closeChestScreen,
   hasOpenChestScreen,
   onCobblemonEvent,

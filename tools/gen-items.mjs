@@ -5,7 +5,8 @@
  */
 
 /**
- * Generates `BP/items/*.json` and `RP/textures/item_texture.json` from the
+ * Generates `BP/items/*.json`, `BP/item_catalog/crafting_item_catalog.json`
+ * (the creative inventory groups) and `RP/textures/item_texture.json` from the
  * item list in `BP/scripts/pokenav/items.js`.
  *
  * Usage: `node tools/gen-items.mjs`
@@ -31,7 +32,7 @@ export function genItems() {
     const def = {
       format_version: "1.21.60",
       "minecraft:item": {
-        description: { identifier: item.id, menu_category: { category: item.category } },
+        description: { identifier: item.id, menu_category: { category: item.category, ...(item.group ? { group: item.group } : {}) } },
         components: {
           "minecraft:icon": icon,
           "minecraft:max_stack_size": item.stack,
@@ -44,9 +45,32 @@ export function genItems() {
     };
     writeFileSync(join(dir, `${item.id.split(":")[1]}.json`), JSON.stringify(def, null, 2) + "\n", "utf8");
   }
+  writeCatalog();
   const textures = { resource_pack_name: "cobblenav", texture_name: "atlas.items", texture_data: atlas };
   writeFileSync(join(ROOT, "RP", "textures", "item_texture.json"), JSON.stringify(textures, null, 2) + "\n", "utf8");
   console.log(`items: ${ITEMS.length}`);
+}
+
+/** The creative inventory groups: each item with a `group`, grouped by category and group, the first item as the icon. */
+function writeCatalog() {
+  const categories = new Map();
+  for (const item of ITEMS.filter((i) => i.group)) {
+    const groups = categories.get(item.category) ?? new Map();
+    categories.set(item.category, groups);
+    groups.set(item.group, [...(groups.get(item.group) ?? []), item.id]);
+  }
+  const catalog = {
+    format_version: "1.21.60",
+    "minecraft:crafting_items_catalog": {
+      categories: [...categories].map(([category, groups]) => ({
+        category_name: category,
+        groups: [...groups].map(([name, ids]) => ({ group_identifier: { icon: ids[0], name }, items: ids })),
+      })),
+    },
+  };
+  const dir = join(ROOT, "BP", "item_catalog");
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, "crafting_item_catalog.json"), JSON.stringify(catalog, null, 2) + "\n", "utf8");
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) genItems();

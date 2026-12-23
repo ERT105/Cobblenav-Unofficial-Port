@@ -4,7 +4,8 @@
     "description": {
       "identifier": "cobblenav:pokefinder_item_yellow",
       "menu_category": {
-        "category": "equipment"
+        "category": "equipment",
+        "group": "cobblenav:itemGroup.name.pokefinder"
       }
     },
     "components": {
